@@ -17,8 +17,7 @@ public interface LimitAlgorithm {
      * @param rttNanos wall-clock round-trip time of the request
      * @param inflight number of requests in flight at the moment this one completed, including
      *     it
-     * @param dropped true if the request failed, timed out, or was rejected by the downstream
-     *     —
+     * @param dropped true if the request failed, timed out, or was rejected
      */
     void onSample(long rttNanos, int inflight, boolean dropped);
 }

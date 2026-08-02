@@ -7,9 +7,9 @@ import java.time.Duration;
  * One experiment: a downstream, an offered load, and the deadline every request carries.
  * @param name label used in output
  * @param downstream the dependency being called
- * @param targetRps offered load in requests/second — offered, not achieved; the whole point
+ * @param targetRps offered load in requests/second, which is not what will be achieved
  * @param duration measurement window
- * @param warmup discarded prefix, long enough for adaptive strategies to find their
+ * @param warmup discarded prefix, long enough for the adaptive strategies to settle
  * @param requestDeadline how long a caller will wait before the answer is worthless
  * @param requestTimeout how long a client waits before abandoning a call
  * @param queueWait how long the fixed-pool baseline will queue for a permit

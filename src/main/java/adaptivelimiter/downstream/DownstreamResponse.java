@@ -3,8 +3,7 @@ package adaptivelimiter.downstream;
 /**
  * One reply from the simulated downstream.
  * @param status how the call ended
- * @param serviceNanos the service time the downstream would have taken; on a timeout this is
- *     what
+ * @param serviceNanos service time the downstream would have taken, even on a timeout
  */
 public record DownstreamResponse(Status status, long serviceNanos) {
 

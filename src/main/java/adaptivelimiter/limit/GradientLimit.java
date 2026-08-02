@@ -51,10 +51,9 @@ public final class GradientLimit implements LimitAlgorithm {
     }
 
     /**
-     * @param smoothing weight of each new estimate, in (0,1]; lower reacts slower but is
+     * @param smoothing weight of each new estimate, in (0,1]; lower is steadier but slower
      * @param windowNanos minimum time an aggregation window covers
-     * @param minWindowSamples minimum samples before a window may close, so low traffic does
-     *     not
+     * @param minWindowSamples minimum samples before a window may close
      */
     public GradientLimit(int initialLimit, int minLimit, int maxLimit, double smoothing,
                          long windowNanos, int minWindowSamples, LongSupplier nanoClock) {

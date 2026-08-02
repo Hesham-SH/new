@@ -7,7 +7,8 @@ import java.util.Map;
 
 /**
  * The measured result of running one strategy against one scenario.
- * @param maxArrivalLagMillis how far behind schedule the load generator fell at its worst. A
+ * @param maxArrivalLagMillis worst gap between an arrival's scheduled and actual time; a
+ *     large value means the generator, not the system under test, was the bottleneck
  */
 public record RunResult(
         String strategy,

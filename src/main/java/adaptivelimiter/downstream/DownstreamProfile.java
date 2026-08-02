@@ -9,7 +9,7 @@ import java.time.Duration;
  * @param medianLatency median service time at zero queueing
  * @param sigma lognormal shape parameter; larger means a longer tail
  * @param capacity concurrent requests served without queueing delay
- * @param cliffExponent how sharply latency grows past {@code capacity}; see
+ * @param cliffExponent how sharply latency grows past {@code capacity}
  * @param rateLimitRps hard cap in requests/second, rejected with 429; {@code <= 0} disables
  * @param degradeAfter when capacity drops mid-run; {@code null} means never
  * @param degradeFactor multiplier applied to capacity after {@code degradeAfter}
