@@ -7,16 +7,7 @@ import java.util.Map;
 
 /**
  * The measured result of running one strategy against one scenario.
- *
- * <p>{@code answeredLatency} covers only requests that actually reached the downstream. Shed
- * requests return in microseconds, so folding them into the latency distribution would let a
- * strategy improve its p99 by rejecting more traffic — the metric would reward exactly the
- * behaviour it is supposed to detect. Shedding is reported separately, as a rate, where it can be
- * judged on its own terms.
- *
  * @param maxArrivalLagMillis how far behind schedule the load generator fell at its worst. A
- *                            non-trivial value means the generator, not the system under test,
- *                            was the bottleneck and the run should be treated as suspect.
  */
 public record RunResult(
         String strategy,
@@ -49,7 +40,7 @@ public record RunResult(
 
     /**
      * The only throughput number that matters: correct answers delivered before their deadline,
-     * per second. A strategy can be busy without producing any of these.
+     * per second.
      */
     public double goodputRps() {
         return count(Outcome.SUCCESS) / durationSeconds;
@@ -62,8 +53,7 @@ public record RunResult(
 
     /**
      * Fraction of offered requests that consumed downstream capacity and produced nothing useful:
-     * answers that arrived too late, timeouts, and errors. This is the waste that overload
-     * produces and that deadline-aware shedding is meant to eliminate.
+     * answers that arrived too late, timeouts, and errors.
      */
     public double wastedWorkRate() {
         long wasted = count(Outcome.LATE) + count(Outcome.TIMEOUT) + count(Outcome.DOWNSTREAM_ERROR);

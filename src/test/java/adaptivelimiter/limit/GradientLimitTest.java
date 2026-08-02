@@ -25,10 +25,7 @@ class GradientLimitTest {
                 TimeUnit.MILLISECONDS.toNanos(WINDOW_MS), MIN_WINDOW_SAMPLES, clock);
     }
 
-    /**
-     * Feeds one complete window. The clock is advanced before the final sample because a window
-     * only closes when a sample arrives after its time has elapsed.
-     */
+    /** Feeds one complete window. */
     private void feedWindow(GradientLimit limit, long rttNanos, int inflight, boolean dropped) {
         for (int i = 0; i < SAMPLES_PER_WINDOW - 1; i++) {
             limit.onSample(rttNanos, inflight, dropped);

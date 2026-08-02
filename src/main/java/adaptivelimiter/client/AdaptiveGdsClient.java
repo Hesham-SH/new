@@ -7,18 +7,7 @@ import adaptivelimiter.limit.AdmissionController;
 import adaptivelimiter.limit.Outcome;
 import adaptivelimiter.limit.Permit;
 
-/**
- * The strategy under test: an adaptive concurrency limit plus deadline-aware shedding.
- *
- * <p>Two things distinguish it from the baselines, and they work together. The limit moves with
- * observed latency, so when the downstream slows the client stops sending it more work rather than
- * piling on. And admission is refused outright for requests that cannot make their deadline, so
- * the capacity that remains is spent only on work someone is still waiting for.
- *
- * <p>Either alone is weaker than the pair. Adapting without shedding means the shrinking limit is
- * handed to requests that are already doomed; shedding without adapting means correctly rejecting
- * work while still hammering a downstream that is asking you to slow down.
- */
+/** The strategy under test: an adaptive concurrency limit plus deadline-aware shedding. */
 public final class AdaptiveGdsClient implements GdsClient {
 
     private final AdmissionController controller;

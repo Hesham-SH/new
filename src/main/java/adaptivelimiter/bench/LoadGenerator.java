@@ -19,29 +19,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
 
-/**
- * Generates load against one strategy and measures what came back.
- *
- * <h2>Open model, and why it is the only honest choice here</h2>
- *
- * <p>Arrivals are scheduled from a fixed timetable — exponentially distributed inter-arrival times
- * at the target rate — and fire whether or not previous requests have completed. The obvious
- * alternative, a pool of N worker threads each looping "send, wait for reply, send again", is a
- * <em>closed</em> model, and it cannot measure what this project is about.
- *
- * <p>The reason is coordinated omission. In a closed model, a system that slows down
- * automatically receives less traffic, because every worker is stuck waiting instead of sending.
- * The offered load quietly drops to match whatever the system can handle, the queue never grows,
- * and the measured latency looks fine. That is not what happens in production: real users and
- * upstream services keep arriving at their own rate regardless of how the downstream feels, and it
- * is precisely that mismatch — arrivals continuing while service slows — that produces collapse.
- * A closed-loop generator would hide the exact failure this benchmark exists to demonstrate.
- *
- * <p>The cost of the open model is that the generator can itself fall behind, so
- * {@link RunResult#maxArrivalLagMillis()} records the worst gap between an arrival's scheduled and
- * actual time. If that number is large the run says more about the machine than about the strategy,
- * and it is reported rather than hidden.
- */
+/** Generates load against one strategy and measures what came back. */
 public final class LoadGenerator {
 
     private static final String[] ROUTES = {"CAI-DXB", "CAI-ATH", "DXB-LHR", "ATH-FCO", "AMM-CAI"};
@@ -130,8 +108,7 @@ public final class LoadGenerator {
 
     /**
      * Exponentially distributed gaps, i.e. a Poisson arrival process — the standard model for
-     * independent callers. Evenly spaced arrivals would be a gentler, less realistic test: real
-     * traffic clusters, and clustering is what fills queues.
+     * independent callers.
      */
     private static long nextInterArrivalNanos(SplittableRandom random, double meanNanos) {
         double uniform = Math.max(random.nextDouble(), 1e-12);

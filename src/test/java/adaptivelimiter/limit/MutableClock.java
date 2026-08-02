@@ -3,15 +3,7 @@ package adaptivelimiter.limit;
 import java.time.Duration;
 import java.util.function.LongSupplier;
 
-/**
- * A nanosecond clock the test drives by hand.
- *
- * <p>Every time-dependent component here takes its clock as a {@link LongSupplier} for this
- * reason. The alternative — sleeping for real until a window elapses — produces tests that are
- * slow, and worse, flaky: a window boundary missed by a millisecond under CI load turns a
- * deterministic assertion into an intermittent failure. Controlling time makes window arithmetic
- * exact.
- */
+/** A nanosecond clock the test drives by hand. */
 final class MutableClock implements LongSupplier {
 
     private long nanos;

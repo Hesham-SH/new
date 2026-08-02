@@ -17,19 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-/**
- * Runs every strategy against one scenario and collects the results.
- *
- * <p>Each strategy gets a freshly constructed {@link SimulatedDownstream}. Sharing one would leak
- * state between runs in two ways that both matter: the rate limiter's schedule would carry over,
- * and — more importantly — the degradation clock starts when the downstream is created, so a
- * shared instance would have the later strategies begin their run after capacity had already
- * dropped. Same profile, same seed, independent instance: that is what makes the columns
- * comparable.
- *
- * <p>Strategies run sequentially rather than in parallel for the same reason. Four load generators
- * competing for four cores would measure the benchmark's own contention, not the controllers'.
- */
+/** Runs every strategy against one scenario and collects the results. */
 @ApplicationScoped
 public class ScenarioRunner {
 

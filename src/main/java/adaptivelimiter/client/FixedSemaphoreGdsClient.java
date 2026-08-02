@@ -9,18 +9,6 @@ import java.util.concurrent.TimeUnit;
 /**
  * Baseline one: a fixed pool with a bounded wait — what a connection pool or a sized thread pool
  * actually gives you.
- *
- * <p>The permit count is tuned for the healthy downstream, which is exactly how these numbers get
- * chosen in practice: someone load-tests against a well-behaved dependency and writes the winning
- * value into a config file. It stays correct until the dependency changes, and nothing tells
- * anyone when that happens.
- *
- * <p>The queue is the interesting part. Waiting for a permit converts overload into latency
- * instead of removing it: callers sit in the queue burning their budget, and requests arrive at
- * the downstream having already spent most of their time waiting to be allowed to start. Under
- * sustained overload the queue stays full, so every request pays the full wait and the strategy
- * turns a capacity problem into a latency problem for everyone — including the requests that would
- * have been served fine.
  */
 public final class FixedSemaphoreGdsClient implements GdsClient {
 

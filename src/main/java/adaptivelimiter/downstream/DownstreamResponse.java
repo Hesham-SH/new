@@ -2,11 +2,9 @@ package adaptivelimiter.downstream;
 
 /**
  * One reply from the simulated downstream.
- *
- * @param status       how the call ended
- * @param serviceNanos the service time the downstream would have taken; on a timeout this is what
- *                     it <em>would</em> have been, which is more useful than the truncated wait
- *                     because it shows how far past the budget the service actually was
+ * @param status how the call ended
+ * @param serviceNanos the service time the downstream would have taken; on a timeout this is
+ *     what
  */
 public record DownstreamResponse(Status status, long serviceNanos) {
 

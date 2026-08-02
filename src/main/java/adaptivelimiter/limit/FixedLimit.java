@@ -1,12 +1,6 @@
 package adaptivelimiter.limit;
 
-/**
- * A constant limit that ignores all feedback — the control in the experiment.
- *
- * <p>This is what a connection pool size, a thread pool bound, or {@code @Bulkhead(value = N)}
- * gives you. It is correct only for the load and downstream capacity it was tuned against, which
- * is why it silently becomes wrong the moment either one changes.
- */
+/** A constant limit that ignores all feedback — the control in the experiment. */
 public final class FixedLimit implements LimitAlgorithm {
 
     private final int limit;

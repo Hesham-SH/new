@@ -3,61 +3,22 @@ package adaptivelimiter.limit;
 import java.util.function.LongSupplier;
 
 /**
- * A latency-gradient controller: it steers on <em>queueing delay</em> rather than on failures.
+ * A latency-gradient controller: it steers on queueing delay rather than on failures.
  *
- * <p>The idea comes from Little's Law. If a downstream serves requests in {@code rttNoLoad} when
- * unqueued, then observing a current round-trip of {@code rtt} means roughly
- * {@code rtt / rttNoLoad} of that time was spent waiting behind other work. The ratio
+ * <pre>
+ *   gradient = rttNoLoad / rtt          1.0 when idle, falling as a queue forms
+ *   newLimit = limit * gradient + sqrt(limit)
+ * </pre>
  *
- * <pre>gradient = rttNoLoad / rtt</pre>
- *
- * is therefore 1.0 when the downstream is idle and falls toward 0 as a queue forms. Multiplying the
- * limit by the gradient shrinks the window in proportion to the queue that is actually building,
- * so the controller backs off <em>before</em> requests start timing out — which is the whole
- * advantage over {@link AimdLimit}, whose only feedback signal is a drop that has already hurt a
- * caller.
- *
- * <p>Two details that matter more than they look:
- *
- * <ul>
- *   <li><b>{@code + sqrt(limit)} headroom.</b> A pure multiplicative rule has no way back up: at
- *       gradient 1.0 the limit is unchanged, so it can only ever shrink. The square-root term is a
- *       deliberate allowance for a small standing queue, and it is what lets the limit probe
- *       upward. It grows sublinearly so the queue cannot scale with the window.
- *   <li><b>Windowing on the mean RTT, not the minimum.</b> The minimum looks like the better
- *       choice — it is the observation least contaminated by queueing — and it is what the first
- *       version of this class used. Measurement showed why it is wrong here: the minimum of a
- *       sample from a heavy-tailed distribution is itself heavy-tailed and its expected value
- *       falls as the sample count rises, so it swings between windows for reasons that have
- *       nothing to do with load. Those swings manufacture spurious {@code gradient < 1} readings
- *       that cancel the probe term, and the limit stalls below the concurrency actually needed —
- *       shedding a quarter of all traffic at 60% utilisation. The window mean is a far more
- *       stable statistic and the controller behaves accordingly.
- * </ul>
- *
- * <p>{@code rttNoLoad} is a decaying minimum rather than an all-time one. An all-time minimum is a
- * trap: one unusually fast response early in the process pins the baseline forever, and every
- * later window looks congested by comparison. Letting it drift upward by a fixed percentage per
- * window means the controller re-learns the baseline if the downstream is genuinely, permanently
- * slower than it used to be.
+ * <p>The square-root term is what lets the limit climb: a pure multiplicative rule can only shrink,
+ * since gradient 1.0 leaves it unchanged. Windows aggregate on the mean RTT, not the minimum — the
+ * minimum of a heavy-tailed sample swings for reasons unrelated to load.
  */
 public final class GradientLimit implements LimitAlgorithm {
 
     /**
      * Per-window upward drift of the no-load baseline, so a stale fast sample cannot pin it
      * forever.
-     *
-     * <p>This constant sets how long the controller's memory is, and it is the most delicate
-     * number in the class. Drift too slowly and a downstream that has become permanently slower is
-     * judged against a baseline it can never meet again, so the limit is held down forever. Drift
-     * too quickly and the baseline chases the very congestion it is supposed to detect: at 1% per
-     * 100ms window — 10% per second, the first value used here — a sustained overload moved the
-     * reference onto the congested latency within a few seconds, the gradient read 1.0, and the
-     * controller sat happily at twice the downstream's capacity believing nothing was wrong.
-     *
-     * <p>0.05% per window is roughly 0.5% per second: fast enough to re-learn a genuine slowdown
-     * over tens of seconds, slow enough that a burst of queueing cannot rewrite what "unloaded"
-     * means.
      */
     private static final double RTT_NO_LOAD_DECAY = 1.0005;
 
@@ -71,16 +32,7 @@ public final class GradientLimit implements LimitAlgorithm {
     private final int minWindowSamples;
     private final LongSupplier nanoClock;
 
-    /**
-     * The limit is carried as a double and only rounded on read.
-     *
-     * <p>Holding it as an int instead is a subtle trap that silently disables the controller: the
-     * probe term is {@code smoothing * sqrt(limit)}, which at a limit of 5 with 0.2 smoothing is
-     * an increase of 0.45 per window. Rounded back to an int every window that is exactly zero, so
-     * the limit sticks at its starting value forever and never discovers the capacity above it.
-     * Keeping the fractional part lets those increments accumulate across windows until they add
-     * up to a whole permit.
-     */
+    /** The limit is carried as a double and only rounded on read. */
     private double limitEstimate;
 
     private volatile int limit;
@@ -99,11 +51,10 @@ public final class GradientLimit implements LimitAlgorithm {
     }
 
     /**
-     * @param smoothing        weight of each new estimate, in (0,1]; lower reacts slower but is
-     *                         steadier under noisy samples
-     * @param windowNanos      minimum time an aggregation window covers
-     * @param minWindowSamples minimum samples before a window may close, so low traffic does not
-     *                         produce updates from one or two unrepresentative requests
+     * @param smoothing weight of each new estimate, in (0,1]; lower reacts slower but is
+     * @param windowNanos minimum time an aggregation window covers
+     * @param minWindowSamples minimum samples before a window may close, so low traffic does
+     *     not
      */
     public GradientLimit(int initialLimit, int minLimit, int maxLimit, double smoothing,
                          long windowNanos, int minWindowSamples, LongSupplier nanoClock) {

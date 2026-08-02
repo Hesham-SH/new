@@ -7,18 +7,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.function.ToIntFunction;
 
-/**
- * Publishes the running strategy's limit and in-flight count to {@code /q/metrics}.
- *
- * <p>Exists so adaptation can be watched live rather than only read off a summary afterwards.
- * Scraping {@code limiter_limit} while a scenario runs is the quickest way to see the difference
- * the project is about: a flat line for the baselines, and a curve that drops and recovers for the
- * adaptive strategies when the downstream loses capacity.
- *
- * <p>The gauges hold a reference to whichever client is currently running rather than a copied
- * value, because a gauge that is only updated when someone remembers to call a setter reports
- * stale numbers precisely when things are moving fastest.
- */
+/** Publishes the running strategy's limit and in-flight count to {@code /q/metrics}. */
 @ApplicationScoped
 public class LiveMetrics {
 

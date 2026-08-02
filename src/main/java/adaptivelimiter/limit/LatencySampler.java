@@ -6,19 +6,7 @@ import java.util.function.LongSupplier;
 import org.HdrHistogram.Histogram;
 import org.HdrHistogram.Recorder;
 
-/**
- * Records round-trip times and publishes rolling percentile snapshots.
- *
- * <p>Percentiles come from HdrHistogram rather than a sorted sample buffer for one reason that
- * matters at this scale: recording is lock-free and allocation-free, so the measurement itself
- * does not perturb the thing being measured. A naive {@code List<Long>} of every RTT would add
- * allocation and contention to the exact hot path whose tail latency we are trying to observe.
- *
- * <p>The read path is deliberately not a histogram query. {@link #recent()} returns a
- * pre-computed immutable {@link Snapshot} published through a volatile field, refreshed at most
- * once per window. Admission decisions consult this on every single request, so it has to be a
- * field read — computing a percentile per admission would cost more than the work being admitted.
- */
+/** Records round-trip times and publishes rolling percentile snapshots. */
 public final class LatencySampler {
 
     /** Percentiles are tracked in microseconds; 1 hour is far beyond any sane RPC timeout. */
@@ -54,12 +42,7 @@ public final class LatencySampler {
         recorder.recordValue(Math.min(TimeUnit.NANOSECONDS.toMicros(rttNanos), MAX_TRACKABLE_MICROS));
     }
 
-    /**
-     * The most recent window's percentiles, refreshing first if the window has expired.
-     *
-     * <p>Cheap enough for the admission path: the common case is a volatile read plus one
-     * timestamp comparison.
-     */
+    /** The most recent window's percentiles, refreshing first if the window has expired. */
     public Snapshot recent() {
         long now = nanoClock.getAsLong();
         long last = lastRefreshNanos.get();
@@ -77,11 +60,7 @@ public final class LatencySampler {
         recent = Snapshot.of(intervalRecycle);
     }
 
-    /**
-     * Percentiles over every sample recorded since construction, for end-of-run reporting.
-     *
-     * <p>Note this folds in any samples still sitting in the current interval.
-     */
+    /** Percentiles over every sample recorded since construction, for end-of-run reporting. */
     public synchronized Snapshot overall() {
         intervalRecycle = recorder.getIntervalHistogram(intervalRecycle);
         cumulative.add(intervalRecycle);
@@ -89,10 +68,7 @@ public final class LatencySampler {
         return Snapshot.of(cumulative);
     }
 
-    /**
-     * An immutable read of a latency distribution. All values are nanoseconds; {@code count == 0}
-     * means nothing was recorded and every percentile is 0.
-     */
+    /** An immutable read of a latency distribution. */
     public record Snapshot(long count, long minNanos, long p50Nanos, long p95Nanos,
                            long p99Nanos, long p999Nanos, long maxNanos) {
 
@@ -130,15 +106,6 @@ public final class LatencySampler {
         }
     }
 
-    /**
-     * Which percentile the admission controller should treat as "how long this call will take".
-     *
-     * <p>This is a genuine tradeoff, not a tuning detail. Estimating with p50 is optimistic — half
-     * of all admitted calls take longer than the estimate, so requests get admitted that go on to
-     * miss their deadline anyway, and the slot they consumed is wasted. Estimating with p99 is
-     * conservative — almost every admitted call makes its deadline, but requests get shed that
-     * would comfortably have succeeded. p95 is the default because wasting a downstream slot
-     * during overload is more expensive than turning away a request that had little margin.
-     */
+    /** Which percentile the admission controller should treat as "how long this call will take". */
     public enum ShedPercentile { P50, P95, P99 }
 }

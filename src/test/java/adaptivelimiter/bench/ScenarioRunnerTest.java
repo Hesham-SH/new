@@ -11,13 +11,7 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * Exercises the CDI-dependent parts of the harness.
- *
- * <p>The {@code @Bulkhead} baseline is the reason this test needs a container at all: the
- * annotation only takes effect through a proxied invocation, so a plain unit test calling the
- * guard directly would measure an unlimited client while appearing to pass.
- */
+/** Exercises the CDI-dependent parts of the harness. */
 @QuarkusTest
 class ScenarioRunnerTest {
 

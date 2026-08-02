@@ -5,13 +5,7 @@ import adaptivelimiter.downstream.SimulatedDownstream;
 import adaptivelimiter.limit.Outcome;
 import org.eclipse.microprofile.faulttolerance.exceptions.BulkheadException;
 
-/**
- * Baseline two: the same downstream behind SmallRye {@link BulkheadGuard}.
- *
- * <p>Calls go through the injected CDI bean rather than a direct object reference — the fault
- * tolerance interceptor only applies to a proxied invocation, so calling the guard's method
- * in-process would silently bypass the very annotation being measured.
- */
+/** Baseline two: the same downstream behind SmallRye {@link BulkheadGuard}. */
 public final class BulkheadGdsClient implements GdsClient {
 
     private final BulkheadGuard guard;

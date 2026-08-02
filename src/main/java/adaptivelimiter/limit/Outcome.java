@@ -1,16 +1,6 @@
 package adaptivelimiter.limit;
 
-/**
- * What happened to one request.
- *
- * <p>The two shed reasons are kept apart on purpose. {@link #SHED_LIMIT} means the controller had
- * no capacity to give; {@link #SHED_DEADLINE} means it had capacity but the request could not have
- * finished in time anyway. They look identical to the caller — both are a fast rejection — but
- * they mean opposite things operationally. A run dominated by {@code SHED_LIMIT} says the
- * downstream is the bottleneck; one dominated by {@code SHED_DEADLINE} says callers are arriving
- * with budgets too small for the service time, and no amount of extra downstream capacity will
- * fix it. Collapsing them into a generic "rejected" counter throws that diagnosis away.
- */
+/** What happened to one request. */
 public enum Outcome {
 
     /** Admitted and completed successfully within its deadline. */

@@ -36,13 +36,7 @@ class SimulatedDownstreamTest {
                 rateLimitRps, degradeAfter, degradeFactor);
     }
 
-    /**
-     * Runs two genuinely overlapping calls and returns the larger service time.
-     *
-     * <p>Overlap is established by waiting for the downstream to report the first call in flight
-     * rather than by sleeping and hoping, so the second call is guaranteed to observe a
-     * concurrency of two.
-     */
+    /** Runs two genuinely overlapping calls and returns the larger service time. */
     private static long maxServiceOfOverlappingPair(SimulatedDownstream downstream) throws Exception {
         try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
             Future<DownstreamResponse> first = pool.submit(() -> downstream.call(ONE_SECOND));

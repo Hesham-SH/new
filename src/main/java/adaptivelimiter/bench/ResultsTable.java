@@ -4,13 +4,7 @@ import adaptivelimiter.limit.Outcome;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Renders results as markdown, so a run's output can be pasted into the README unedited.
- *
- * <p>That is a deliberate constraint rather than a convenience. Numbers that have to be
- * transcribed by hand are numbers that can drift from what the code actually produces, and a
- * README claiming a speedup nobody can reproduce is worse than no README.
- */
+/** Renders results as markdown, so a run's output can be pasted into the README unedited. */
 public final class ResultsTable {
 
     private ResultsTable() {
