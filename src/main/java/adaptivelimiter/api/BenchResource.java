@@ -6,6 +6,7 @@ import adaptivelimiter.bench.Scenario;
 import adaptivelimiter.bench.ScenarioRunner;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -48,7 +49,7 @@ public class BenchResource {
     @Path("/run/{scenario}")
     @Produces(MediaType.TEXT_PLAIN)
     public String run(@PathParam("scenario") String name) throws InterruptedException {
-        Scenario scenario = Scenario.byName(name);
+        Scenario scenario = lookup(name);
         return ResultsTable.render(scenario, runner.run(scenario));
     }
 
@@ -67,8 +68,23 @@ public class BenchResource {
     @Path("/run/{scenario}/series")
     @Produces(MediaType.TEXT_PLAIN)
     public String series(@PathParam("scenario") String name) throws InterruptedException {
-        Scenario scenario = Scenario.byName(name);
-        List<RunResult> results = runner.run(scenario);
+        List<RunResult> results = runner.run(lookup(name));
         return ResultsTable.renderLimitSeries(results);
+    }
+
+    /**
+     * Resolves a scenario name, or reports 404.
+     *
+     * <p>Letting the underlying {@link IllegalArgumentException} escape would surface a mistyped
+     * path parameter as a 500, which tells the caller the server is broken when in fact their
+     * request was.
+     */
+    private static Scenario lookup(String name) {
+        try {
+            return Scenario.byName(name);
+        } catch (IllegalArgumentException e) {
+            throw new NotFoundException(
+                    "unknown scenario '" + name + "'; try GET /bench/scenarios", e);
+        }
     }
 }

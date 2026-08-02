@@ -74,6 +74,14 @@ public final class AdmissionController {
         if (deadlineNanos == Long.MAX_VALUE) {
             return false;
         }
+        long remainingBudget = deadlineNanos - now;
+        if (remainingBudget <= 0) {
+            // Already expired. This needs no estimate and must be checked before the cold-start
+            // escape below, or a controller that has not yet seen a single sample would happily
+            // admit work whose deadline passed before it arrived.
+            return true;
+        }
+
         LatencySampler.Snapshot recent = sampler.recent();
         if (recent.isEmpty()) {
             // No measurements yet, so no basis to predict. Admitting is the right call: refusing
@@ -81,8 +89,7 @@ public final class AdmissionController {
             // can produce the samples the estimate needs.
             return false;
         }
-        long remainingBudget = deadlineNanos - now;
-        return remainingBudget <= 0 || recent.atPercentile(shedPercentile) > remainingBudget;
+        return recent.atPercentile(shedPercentile) > remainingBudget;
     }
 
     /**
